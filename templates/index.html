@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Azure Storage Security - REAL AZURE</title>
+    <style>
+        body { 
+            font-family: 'Segoe UI', Arial, sans-serif; 
+            max-width: 1000px; 
+            margin: 0 auto; 
+            padding: 20px;
+            background: linear-gradient(135deg, #0078d4 0%, #106ebe 100%);
+            min-height: 100vh;
+        }
+        .container {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+        }
+        .header { 
+            background: linear-gradient(135deg, #0078d4, #005a9e);
+            color: white; 
+            padding: 30px; 
+            border-radius: 12px; 
+            margin-bottom: 25px;
+            text-align: center;
+            border: 3px solid #004578;
+        }
+        .azure-status {
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            text-align: center;
+            font-weight: bold;
+            font-size: 18px;
+        }
+        .azure-connected {
+            background: #d4edda;
+            color: #155724;
+            border: 2px solid #c3e6cb;
+        }
+        .azure-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 2px solid #f5c6cb;
+        }
+        button { 
+            background: #0078d4; 
+            color: white; 
+            border: none; 
+            padding: 18px 35px; 
+            border-radius: 8px; 
+            cursor: pointer; 
+            margin: 15px 0; 
+            font-size: 18px;
+            font-weight: bold;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(0,120,212,0.3);
+        }
+        button:hover { 
+            background: #106ebe; 
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0,120,212,0.4);
+        }
+        .secure { 
+            color: #107c10; 
+            background: #f0fff0; 
+            padding: 25px; 
+            margin: 20px 0; 
+            border-radius: 10px; 
+            border-left: 6px solid #107c10;
+            border: 2px solid #107c10;
+        }
+        .insecure { 
+            color: #d13438; 
+            background: #fff0f0; 
+            padding: 25px; 
+            margin: 20px 0; 
+            border-radius: 10px; 
+            border-left: 6px solid #d13438;
+            border: 2px solid #d13438;
+        }
+        .secure-btn { 
+            background: #107c10; 
+            margin-top: 15px;
+            box-shadow: 0 4px 15px rgba(16,124,16,0.3);
+        }
+        .secure-btn:hover { 
+            background: #0c6b0c;
+            box-shadow: 0 8px 25px rgba(16,124,16,0.4);
+        }
+        .azure-badge {
+            background: #0078d4;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 14px;
+            margin-left: 10px;
+            font-weight: bold;
+        }
+        .loading {
+            text-align: center;
+            padding: 30px;
+            font-size: 20px;
+            color: #0078d4;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🛡️ Azure Storage Security Scanner</h1>
+            <h2>REAL AZURE DEMO - Live Security Assessment</h2>
+            <p>Scanning actual Azure storage accounts in your subscription</p>
+        </div>
+
+        <div id="azureStatus" class="azure-status">
+            🔄 Connecting to Azure Subscription...
+        </div>
+
+        <button onclick="scanStorageAccounts()" id="scanBtn">
+            🔍 Scan Real Azure Storage Accounts
+        </button>
+        
+        <div id="loading" style="display: none;" class="loading">
+            <div>🔄 Scanning Azure Subscription...</div>
+            <div style="font-size: 16px; margin-top: 10px; color: #666;">
+                Querying real Azure storage accounts and security configurations
+            </div>
+        </div>
+        
+        <div id="results"></div>
+    </div>
+
+    <script>
+        async function scanStorageAccounts() {
+            const scanBtn = document.getElementById('scanBtn');
+            const loading = document.getElementById('loading');
+            const results = document.getElementById('results');
+            const azureStatus = document.getElementById('azureStatus');
+            
+            scanBtn.disabled = true;
+            scanBtn.textContent = '🔄 Scanning Azure...';
+            loading.style.display = 'block';
+            results.innerHTML = '';
+            azureStatus.innerHTML = '🔄 Querying Azure storage accounts...';
+            
+            try {
+                const response = await fetch('/scan');
+                const data = await response.json();
+                
+                if (data.source === 'azure') {
+                    azureStatus.className = 'azure-status azure-connected';
+                    azureStatus.innerHTML = '✅ CONNECTED TO AZURE - Scanning real storage accounts in your subscription';
+                } else {
+                    azureStatus.className = 'azure-status azure-error';
+                    azureStatus.innerHTML = '❌ ' + data.message;
+                }
+                
+                displayResults(data);
+            } catch (error) {
+                azureStatus.className = 'azure-status azure-error';
+                azureStatus.innerHTML = '❌ Network error connecting to Azure';
+                results.innerHTML = `<div class="insecure">
+                    <strong>Error:</strong> ${error.message}
+                </div>`;
+            } finally {
+                scanBtn.disabled = false;
+                scanBtn.textContent = '🔍 Scan Real Azure Storage Accounts';
+                loading.style.display = 'none';
+            }
+        }
+        
+        function displayResults(data) {
+            const accounts = data.accounts;
+            let html = `<h2>📊 Azure Security Scan Results</h2>`;
+            html += `<p style="font-size: 18px; background: #e7f3ff; padding: 15px; border-radius: 8px;">
+                <strong>${data.message}</strong>
+            </p>`;
+            
+            if (accounts.length === 0) {
+                html += `<div class="insecure">
+                    <h3>No Storage Accounts Found</h3>
+                    <p>No Azure storage accounts were found in your subscription.</p>
+                    <p>Create storage accounts in Azure Portal or using Azure CLI to see security scanning in action.</p>
+                </div>`;
+            } else {
+                const secureCount = accounts.filter(a => a.secure).length;
+                const insecureCount = accounts.filter(a => !a.secure).length;
+                
+                html += `<div style="margin-bottom: 25px; padding: 20px; background: #f8f9fa; border-radius: 8px;">
+                    <h3>Security Summary</h3>
+                    <div style="display: flex; gap: 20px; margin-top: 10px;">
+                        <div style="flex: 1; text-align: center; padding: 15px; background: #d4edda; border-radius: 6px;">
+                            <div style="font-size: 24px; color: #155724;">${secureCount}</div>
+                            <div>Secure Accounts</div>
+                        </div>
+                        <div style="flex: 1; text-align: center; padding: 15px; background: #f8d7da; border-radius: 6px;">
+                            <div style="font-size: 24px; color: #721c24;">${insecureCount}</div>
+                            <div>Need Attention</div>
+                        </div>
+                        <div style="flex: 1; text-align: center; padding: 15px; background: #e7f3ff; border-radius: 6px;">
+                            <div style="font-size: 24px; color: #004578;">${accounts.length}</div>
+                            <div>Total Accounts</div>
+                        </div>
+                    </div>
+                </div>`;
+                
+                accounts.forEach(account => {
+                    const statusClass = account.secure ? 'secure' : 'insecure';
+                    const statusIcon = account.secure ? '✅' : '❌';
+                    
+                    html += `
+                        <div class="${statusClass}">
+                            <div style="display: flex; justify-content: between; align-items: center;">
+                                <div>
+                                    <strong style="font-size: 18px;">${account.name}</strong>
+                                    <span class="azure-badge">AZURE REAL</span>
+                                </div>
+                                <div style="font-size: 16px; font-weight: bold;">
+                                    ${statusIcon} ${account.secure ? 'SECURE' : 'INSECURE'}
+                                </div>
+                            </div>
+                            <div style="margin-top: 15px; font-size: 16px;">
+                                <strong>📍 Region:</strong> ${account.location}<br>
+                                <strong>🔒 Public Access:</strong> ${account.public_access_secure ? 
+                                    '<span style="color: green; font-weight: bold;">BLOCKED ✓</span>' : 
+                                    '<span style="color: red; font-weight: bold;">ALLOWED ⚠️ PUBLIC RISK</span>'
+                                }<br>
+                                <strong>🔐 HTTPS Enforcement:</strong> ${account.https_enforced ? 
+                                    '<span style="color: green; font-weight: bold;">ENABLED ✓</span>' : 
+                                    '<span style="color: orange; font-weight: bold;">NOT ENFORCED</span>'
+                                }<br>
+                                <strong>📁 Resource Group:</strong> ${account.resource_group}
+                            </div>
+                            ${!account.secure ? 
+                                `<button class="secure-btn" onclick="secureAccount('${account.name}')">
+                                    🛡️ Secure This Azure Account
+                                </button>` : 
+                                ''
+                            }
+                        </div>`;
+                });
+            }
+            
+            document.getElementById('results').innerHTML = html;
+        }
+        
+        async function secureAccount(accountName) {
+            const button = event.target;
+            const originalText = button.textContent;
+            
+            button.disabled = true;
+            button.textContent = '🔄 Securing in Azure...';
+            
+            try {
+                const response = await fetch(`/secure/${accountName}`);
+                const result = await response.json();
+                
+                if (result.error) {
+                    throw new Error(result.error);
+                }
+                
+                alert(`✅ AZURE SECURITY APPLIED\n\n${result.message}\n\nPublic access has been blocked in your real Azure subscription.`);
+                scanStorageAccounts(); // Refresh the results
+            } catch (error) {
+                alert(`❌ Azure Operation Failed\n\n${error.message}`);
+                button.disabled = false;
+                button.textContent = originalText;
+            }
+        }
+        
+        // Auto-scan on page load
+        setTimeout(scanStorageAccounts, 1500);
+    </script>
+</body>
+</html>
